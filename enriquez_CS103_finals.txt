@@ -1,0 +1,134 @@
+questions = []
+
+def add_question():
+  print("\n-- Add a question")
+  question_text = input("Enter question: ").strip()
+  if not question_text:
+    print("Question cannot be empty.")
+    return
+
+  choices = []
+  for letter in ["A", "B", "C", "D"]:
+    choice_text = input(f"Enter choice {letter}: ").strip()
+    choices.append(f"{letter}. {choice_text}")
+
+  while True:
+    answer = input("Enter your answer: ").strip().upper()
+    if answer in ["A", "B", "C", "D"]:
+      break
+      print("Invalid input, has to be one of the 4 letters.")
+      
+  questions.append({
+    "question": question_text,
+    "choices": choices,
+    "answer": answer
+    })
+  print("Question has been added.")
+
+def view_questions():
+  print("\n-- List of Questions --")
+  if not questions:
+    print("No questions available.")
+    return
+
+  for i, q in enumerate(questions, start=1):
+    print(f"\n{i}. {q['question']}")
+    for choice in q["choices"]:
+      print(f"{choice}")
+    print(f"Correct: {q['answer']}")
+
+def delete_question():
+  print("\n--Delete a question--")
+  if not questions:
+    print("No questions to delete at the moment.")
+    return
+
+  for i, q in enumerate(questions, start=1):
+    print(f"{i}. {q['question']}")
+
+  try:
+    choice = int(input("\nEnter a number to delete the question (press 0 to cancel): "))
+    if choice == 0:
+      print("Operation has been cancelled.")
+      return
+    if 1 <= choice <= len(questions):
+      removed = questions.pop(choice - 1)
+      print(f"The following question has been deleted: '{removed['question']}'")
+    else:
+      print("Invalid question prompt has been selected.")
+  except ValueError:
+    print("Input a valid number prompt.")
+
+def take_quiz():
+  if not questions:
+    print("\nThere seems to be no questions right now. Go add some first.")
+    return
+
+  quiz_pool = questions.copy()
+  total_questions = len(quiz_pool)
+  points = 0
+  question_number = 1
+  user_summary = []
+
+  while quiz_pool:
+    current = quiz_pool.pop(0)
+    print(f"\nQuestion {question_number}: {current['question']}")
+    for choice in current["choices"]:
+      print(choice)
+
+    while True:
+      user_choice = input("Enter your answer: ").strip().upper()
+      if user_choice in ["A", "B", "C", "D"]:
+        break
+      print("Invalid prompt. Please choose from the listed choices.")
+
+      if user_choice == current["answer"]:
+        points += 1
+        result = "Correct!"
+      else:
+        result = "Wrong!"
+
+      user_summary.append({
+        "question": current["question"],
+        "your_answer": user_choice,
+        "correct_answer": current["answer"],
+        "result": result
+      })
+
+      question_number += 1
+
+  print("\n-- You've completed the quiz! --")
+  print(f"Final Score: {points} / {total_questions}\n")
+  print("Summary:")
+  for i, item in enumerate(user_summary, start = 1):
+    print(f"{i}. {item['question']} | Your Answer: {item['your_answer']} | Correct: {item['correct_answer']} -> {item['result']}")
+
+def main():
+  while True:
+    print("\n--------------------------")
+    print("Make a Quiz & Answer Them!")
+    print("--------------------------")
+    print("1. Answer the quiz")
+    print("2. Add questions")
+    print("3. View questions")
+    print("4. Delete questions")
+    print("5. Close Program")
+
+    menu_choice = input("\nSelect number prompt: ").strip()
+
+    if menu_choice == "1":
+      take_quiz()
+    elif menu_choice == "2":
+      add_question()
+    elif menu_choice == "3":
+      view_questions()
+    elif menu_choice == "4":
+      delete_question()
+    elif menu_choice == "5":
+      print("Shutting down program...")
+      break
+    else:
+      print("Invalid prompt. Please choose from the listed choices.")
+
+if __name__ == "__main__":
+  main()
